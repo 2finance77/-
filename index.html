@@ -66,59 +66,30 @@
     }
     .progress-hours span { font-size: 20px; font-weight: 500; color: var(--text-muted); }
     .progress-label { font-size: 13px; color: var(--text-muted); margin: 6px 0 14px; }
-    .progress-bar-bg {
-      background: var(--border);
-      border-radius: 99px;
-      height: 10px;
-      overflow: hidden;
-    }
+    .progress-bar-bg { background: var(--border); border-radius: 99px; height: 10px; overflow: hidden; }
     .progress-bar-fill {
-      height: 100%;
-      border-radius: 99px;
+      height: 100%; border-radius: 99px;
       background: linear-gradient(90deg, var(--primary), #818cf8);
       transition: width 0.5s ease;
     }
     .progress-bar-fill.done { background: linear-gradient(90deg, var(--success), #4ade80); }
-    .today-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .today-item { text-align: center; }
     .today-item label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
-    .today-item .time-val {
-      font-size: 22px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
+    .today-item .time-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .today-item .time-val.primary { color: var(--primary); }
     .today-item .time-val.success { color: var(--success); }
     .today-status {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: var(--bg); display: flex; align-items: center; justify-content: space-between;
     }
-    .status-badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 99px;
-    }
+    .status-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
     .badge-before { background: #e0e7ff; color: #4338ca; }
     .badge-working { background: #dcfce7; color: #16a34a; }
     .badge-done { background: #f1f5f9; color: #64748b; }
     .checkin-btn {
-      border: none;
-      padding: 8px 18px;
-      border-radius: 99px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s;
+      border: none; padding: 8px 18px; border-radius: 99px;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
     }
     .checkin-btn:active { opacity: 0.7; }
     .btn-checkin { background: var(--primary); color: #fff; }
@@ -126,241 +97,138 @@
     .btn-done { background: var(--border); color: var(--text-muted); }
     .actions { display: flex; gap: 10px; margin-bottom: 14px; }
     .action-btn {
-      flex: 1;
-      padding: 14px 8px;
-      border: none;
-      border-radius: var(--radius);
-      background: var(--card);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.1s;
-      box-shadow: var(--shadow);
+      flex: 1; padding: 14px 8px; border: none; border-radius: var(--radius);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center;
+      gap: 6px; transition: transform 0.1s; box-shadow: var(--shadow);
     }
     .action-btn:active { transform: scale(0.96); }
     .action-btn .icon { font-size: 22px; }
+
+    /* Week table - tap to edit */
     .week-table { width: 100%; border-collapse: collapse; }
     .week-table th {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-      padding: 0 0 8px;
-      text-align: center;
+      font-size: 11px; color: var(--text-muted); font-weight: 600;
+      padding: 0 0 8px; text-align: center;
     }
     .week-table td {
-      font-size: 13px;
-      padding: 7px 4px;
-      text-align: center;
-      border-top: 1px solid var(--border);
-      font-variant-numeric: tabular-nums;
+      font-size: 13px; padding: 8px 4px; text-align: center;
+      border-top: 1px solid var(--border); font-variant-numeric: tabular-nums;
     }
     .week-table td:first-child { text-align: left; font-weight: 600; }
     .week-table tr.today-row td { background: #eef2ff; }
     .week-table tr.today-row td:first-child { border-radius: 8px 0 0 8px; }
     .week-table tr.today-row td:last-child { border-radius: 0 8px 8px 0; }
-    .time-input {
-      width: 60px;
-      border: 1px solid var(--border);
+    .time-cell {
+      display: inline-block;
+      min-width: 52px;
+      padding: 4px 6px;
       border-radius: 6px;
-      padding: 3px 2px;
-      font-size: 12px;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
       background: var(--bg);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
       color: var(--text);
+      user-select: none;
     }
-    .time-input:focus { outline: none; border-color: var(--primary); }
+    .time-cell:active { background: #e0e7ff; border-color: var(--primary); }
+    .time-cell.empty { color: var(--text-muted); }
+
     .shortcuts { display: flex; gap: 8px; flex-wrap: wrap; }
     .shortcut-link {
-      flex: 1;
-      min-width: 80px;
-      padding: 12px 8px;
-      background: var(--bg);
-      border-radius: 10px;
-      text-align: center;
-      text-decoration: none;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      border: 1px solid var(--border);
-      position: relative;
+      flex: 1; min-width: 80px; padding: 12px 8px; background: var(--bg);
+      border-radius: 10px; text-align: center; text-decoration: none; color: var(--primary);
+      font-size: 12px; font-weight: 600; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; border: 1px solid var(--border); position: relative;
     }
     .shortcut-link .edit-btn {
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      background: none;
-      border: none;
-      font-size: 10px;
-      cursor: pointer;
-      opacity: 0.5;
+      position: absolute; top: 3px; right: 3px; background: none;
+      border: none; font-size: 10px; cursor: pointer; opacity: 0.5;
     }
     .shortcut-icon { font-size: 18px; }
+
+    /* Modals */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      z-index: 100;
-      align-items: flex-end;
-      justify-content: center;
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 100;
+      align-items: flex-end; justify-content: center;
     }
     .modal-overlay.open { display: flex; }
     .modal {
-      background: var(--card);
-      border-radius: 24px 24px 0 0;
-      padding: 20px;
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
-      width: 100%;
-      max-width: 480px;
-      max-height: 80vh;
-      overflow-y: auto;
+      background: var(--card); border-radius: 24px 24px 0 0;
+      padding: 20px; padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      width: 100%; max-width: 480px; max-height: 80vh; overflow-y: auto;
       animation: slideUp 0.25s ease;
     }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .modal-title { font-size: 18px; font-weight: 700; }
     .modal-close {
-      background: var(--bg);
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 16px;
-      cursor: pointer;
+      background: var(--bg); border: none; width: 30px; height: 30px;
+      border-radius: 50%; font-size: 16px; cursor: pointer;
     }
     .bus-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .bus-tab {
-      padding: 7px 16px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--bg);
-      color: var(--text-muted);
+      padding: 7px 16px; border-radius: 99px; border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; cursor: pointer; background: var(--bg); color: var(--text-muted);
     }
     .bus-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .bus-list { list-style: none; }
     .bus-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px;
     }
     .bus-item:last-child { border-bottom: none; }
     .bus-time { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 16px; }
-    .bus-dest {
-      font-size: 12px;
-      padding: 3px 10px;
-      border-radius: 99px;
-      background: var(--bg);
-      color: var(--text-muted);
-    }
+    .bus-dest { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--text-muted); }
     .bus-item.next .bus-time { color: var(--primary); }
     .bus-item.next .bus-dest { background: #e0e7ff; color: var(--primary); }
     .bus-next-badge {
-      font-size: 10px;
-      font-weight: 700;
-      background: var(--primary);
-      color: #fff;
-      padding: 2px 6px;
-      border-radius: 99px;
-      margin-left: 6px;
+      font-size: 10px; font-weight: 700; background: var(--primary); color: #fff;
+      padding: 2px 6px; border-radius: 99px; margin-left: 6px;
     }
-    .reset-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 14px; }
     .form-row { display: flex; align-items: center; justify-content: space-between; }
     .form-label { font-size: 14px; font-weight: 600; }
     .form-input {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 15px;
-      text-align: center;
-      width: 130px;
-      font-variant-numeric: tabular-nums;
-      background: var(--bg);
-      color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;
+      font-size: 16px; text-align: center; width: 140px;
+      font-variant-numeric: tabular-nums; background: var(--bg); color: var(--text);
+      -webkit-appearance: none;
     }
     .form-input:focus { outline: none; border-color: var(--primary); }
-    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
     .btn-cancel {
-      flex: 1;
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg);
-      color: var(--text-muted);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
+      flex: 1; padding: 13px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg); color: var(--text-muted); font-size: 15px; font-weight: 600; cursor: pointer;
     }
     .btn-apply {
-      flex: 2;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
+      flex: 2; padding: 13px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger {
+      flex: 1; padding: 13px; border: none; border-radius: 12px;
+      background: #fee2e2; color: #ef4444; font-size: 15px; font-weight: 600; cursor: pointer;
     }
     .edit-form { display: flex; flex-direction: column; gap: 14px; }
     .edit-form label { font-size: 13px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
     .edit-form input {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      background: var(--bg);
-      color: var(--text);
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; background: var(--bg); color: var(--text);
     }
     .edit-form input:focus { outline: none; border-color: var(--primary); }
+    .time-edit-label {
+      font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;
+    }
     .toast {
-      position: fixed;
-      bottom: calc(20px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 500;
-      opacity: 0;
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none;
-      z-index: 200;
-      white-space: nowrap;
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff;
+      padding: 10px 20px; border-radius: 99px; font-size: 13px; font-weight: 500;
+      opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 200; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 8px 0 20px;
-    }
+    .footer { text-align: center; font-size: 12px; color: var(--text-muted); padding: 8px 0 20px; }
   </style>
 </head>
 <body>
@@ -408,7 +276,7 @@
   </div>
 
   <div class="card">
-    <div class="card-title">주간 근무 기록</div>
+    <div class="card-title">주간 근무 기록 <span style="font-weight:400;text-transform:none;letter-spacing:0">(시간 탭하면 수정)</span></div>
     <table class="week-table">
       <thead>
         <tr>
@@ -455,20 +323,65 @@
       <div class="modal-title">↺ 리셋</div>
       <button class="modal-close" onclick="closeReset()">✕</button>
     </div>
-    <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px">출퇴근 시간을 설정하고 오늘 근무 상태를 초기화합니다.</p>
-    <div class="reset-form">
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">오늘 출퇴근 시간을 설정하고 상태를 초기화합니다.</p>
+    <div class="form-group">
       <div class="form-row">
-        <span class="form-label">출근 시간</span>
-        <input type="time" class="form-input" id="resetIn" value="09:00">
+        <span class="form-label">출근</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button onclick="adjReset('inH',-1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:16px;cursor:pointer">▼</button>
+          <span id="resetInH" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">09</span>
+          <span style="font-size:22px;font-weight:700">:</span>
+          <span id="resetInM" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">00</span>
+          <button onclick="adjReset('inH',1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:16px;cursor:pointer">▲</button>
+          <button onclick="adjReset('inM',-5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▼</button>
+          <button onclick="adjReset('inM',5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▲</button>
+        </div>
       </div>
       <div class="form-row">
-        <span class="form-label">퇴근 시간</span>
-        <input type="time" class="form-input" id="resetOut" value="">
+        <span class="form-label">퇴근</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button onclick="adjReset('outH',-1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--success);color:#fff;font-size:16px;cursor:pointer">▼</button>
+          <span id="resetOutH" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">18</span>
+          <span style="font-size:22px;font-weight:700">:</span>
+          <span id="resetOutM" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">00</span>
+          <button onclick="adjReset('outH',1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--success);color:#fff;font-size:16px;cursor:pointer">▲</button>
+          <button onclick="adjReset('outM',-5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▼</button>
+          <button onclick="adjReset('outM',5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▲</button>
+        </div>
       </div>
     </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeReset()">취소</button>
       <button class="btn-apply" onclick="applyReset()">적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- Time edit modal -->
+<div class="modal-overlay" id="timeEditModal" onclick="if(event.target===this)closeTimeEdit()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="timeEditTitle">시간 수정</div>
+      <button class="modal-close" onclick="closeTimeEdit()">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 0">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <button onclick="adjustTime('h',1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▲</button>
+        <div id="pickHour" style="font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;width:72px;text-align:center">09</div>
+        <button onclick="adjustTime('h',-1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▼</button>
+      </div>
+      <div style="font-size:40px;font-weight:800;margin-bottom:4px">:</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <button onclick="adjustTime('m',5)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▲</button>
+        <div id="pickMin" style="font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;width:72px;text-align:center">00</div>
+        <button onclick="adjustTime('m',-5)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▼</button>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:4px">분은 5분 단위로 조정됩니다</p>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="clearTime()">삭제</button>
+      <button class="btn-cancel" onclick="closeTimeEdit()">취소</button>
+      <button class="btn-apply" onclick="saveTime()">저장</button>
     </div>
   </div>
 </div>
@@ -501,7 +414,7 @@
 
 <script>
   const DAYS = ['월','화','수','목','금'];
-  const TARGET = 40 * 60; // minutes
+  const TARGET = 40 * 60;
 
   const BUS = [
     { time: '17:10', dest: '양재역' },
@@ -535,13 +448,9 @@
   }
 
   function loadState() {
-    try {
-      const s = localStorage.getItem('kt_' + weekKey());
-      if (s) return JSON.parse(s);
-    } catch(e) {}
+    try { const s = localStorage.getItem('kt_' + weekKey()); if (s) return JSON.parse(s); } catch(e) {}
     return { days: DAYS.map(d => ({ day: d, inTime: '', outTime: '', status: 'before' })) };
   }
-
   function saveState() { try { localStorage.setItem('kt_' + weekKey(), JSON.stringify(state)); } catch(e) {} }
   function loadSC() { try { const s = localStorage.getItem('kt_sc'); return s ? JSON.parse(s) : DEFAULT_SC; } catch(e) { return DEFAULT_SC; } }
   function saveSC() { try { localStorage.setItem('kt_sc', JSON.stringify(sc)); } catch(e) {} }
@@ -549,6 +458,7 @@
   let state = loadState();
   let sc = loadSC();
   let editIdx = -1, busFilter = 'all';
+  let timeEditDayIdx = -1, timeEditType = '';
 
   const t2m = t => { if(!t) return null; const [h,m] = t.split(':').map(Number); return h*60+m; };
   const m2t = m => { if(m==null) return '--:--'; return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.abs(m%60)).padStart(2,'0')}`; };
@@ -585,8 +495,7 @@
       remain<=0 ? '🎉 40시간 달성! 칼퇴 가능!' : `남은 근무시간: ${fmtH(TARGET-total)}`;
 
     const dayNames=['일','월','화','수','목','금','토'];
-    const dn=dayNames[new Date().getDay()];
-    document.getElementById('todayTitle').textContent=`오늘 (${dn})`;
+    document.getElementById('todayTitle').textContent=`오늘 (${dayNames[new Date().getDay()]})`;
 
     if (ti>=0) {
       const d=state.days[ti];
@@ -620,14 +529,21 @@
       let worked='';
       if(d.status==='done'&&d.inTime&&d.outTime) worked=fmtH(t2m(d.outTime)-t2m(d.inTime));
       else if(d.status==='working'&&d.inTime&&isT) worked=fmtH(Math.max(0,nowMin()-t2m(d.inTime)));
-      const sc2={before:'출근 전',working:'근무 중',done:'퇴근'}[d.status];
-      const scColor=d.status==='working'?'color:var(--success)':d.status==='done'?'color:var(--text-muted)':'';
+      const stText={before:'출근 전',working:'근무 중',done:'퇴근'}[d.status];
+      const stColor=d.status==='working'?'color:var(--success)':d.status==='done'?'color:var(--text-muted)':'';
+
+      // Use tappable spans instead of inputs
+      const inCellClass = 'time-cell' + (d.inTime ? '' : ' empty');
+      const outCellClass = 'time-cell' + (d.outTime ? '' : ' empty');
+      const inLabel = d.inTime || '--:--';
+      const outLabel = d.outTime || '--:--';
+
       tr.innerHTML=`
         <td>${d.day}${isT?' 🔵':''}</td>
-        <td><input class="time-input" type="time" value="${d.inTime}" onchange="updTime(${i},'in',this.value)"></td>
-        <td><input class="time-input" type="time" value="${d.outTime}" onchange="updTime(${i},'out',this.value)" ${d.status==='working'?'disabled':''}></td>
+        <td><span class="${inCellClass}" onclick="openTimeEdit(${i},'in')">${inLabel}</span></td>
+        <td><span class="${outCellClass}" onclick="openTimeEdit(${i},'out')">${outLabel}</span></td>
         <td>${worked||'–'}</td>
-        <td style="font-size:11px;font-weight:600;${scColor}">${sc2}</td>
+        <td style="font-size:11px;font-weight:600;${stColor}">${stText}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -660,14 +576,63 @@
     saveState(); render();
   }
 
-  function updTime(idx,type,val) {
-    if(type==='in') state.days[idx].inTime=val;
-    else state.days[idx].outTime=val;
-    const ti=todayIdx();
-    if(state.days[idx].inTime&&state.days[idx].outTime) state.days[idx].status='done';
-    else if(state.days[idx].inTime&&idx===ti) state.days[idx].status='working';
-    else if(!state.days[idx].inTime) state.days[idx].status='before';
-    saveState(); render();
+  // Time picker state
+  let pickH = 9, pickM = 0;
+
+  function adjustTime(unit, delta) {
+    if (unit === 'h') {
+      pickH = (pickH + delta + 24) % 24;
+    } else {
+      pickM = (pickM + delta + 60) % 60;
+    }
+    document.getElementById('pickHour').textContent = String(pickH).padStart(2,'0');
+    document.getElementById('pickMin').textContent = String(pickM).padStart(2,'0');
+  }
+
+  function openTimeEdit(dayIdx, type) {
+    timeEditDayIdx = dayIdx;
+    timeEditType = type;
+    const d = state.days[dayIdx];
+    const currentVal = type === 'in' ? d.inTime : d.outTime;
+    document.getElementById('timeEditTitle').textContent = `${DAYS[dayIdx]}요일 ${type==='in'?'출근':'퇴근'} 시간`;
+
+    // Set picker to current value or sensible default
+    if (currentVal) {
+      const [h, m] = currentVal.split(':').map(Number);
+      pickH = h; pickM = m;
+    } else {
+      pickH = type === 'in' ? 9 : 18;
+      pickM = 0;
+    }
+    document.getElementById('pickHour').textContent = String(pickH).padStart(2,'0');
+    document.getElementById('pickMin').textContent = String(pickM).padStart(2,'0');
+    document.getElementById('timeEditModal').classList.add('open');
+  }
+  function closeTimeEdit() { document.getElementById('timeEditModal').classList.remove('open'); }
+
+  function saveTime() {
+    const val = `${String(pickH).padStart(2,'0')}:${String(pickM).padStart(2,'0')}`;
+    const d = state.days[timeEditDayIdx];
+    const ti = todayIdx();
+    if (timeEditType === 'in') d.inTime = val;
+    else d.outTime = val;
+
+    if (d.inTime && d.outTime) d.status = 'done';
+    else if (d.inTime && timeEditDayIdx === ti) d.status = 'working';
+    else if (d.inTime && timeEditDayIdx !== ti) d.status = 'done';
+    else d.status = 'before';
+
+    saveState(); closeTimeEdit(); render();
+    showToast('저장됐어요');
+  }
+
+  function clearTime() {
+    const d = state.days[timeEditDayIdx];
+    const ti = todayIdx();
+    if (timeEditType === 'in') { d.inTime = ''; d.outTime = ''; d.status = 'before'; }
+    else { d.outTime = ''; if (timeEditDayIdx === ti && d.inTime) d.status = 'working'; }
+    saveState(); closeTimeEdit(); render();
+    showToast('삭제됐어요');
   }
 
   function openBus(){renderBusList();document.getElementById('busModal').classList.add('open');}
@@ -689,14 +654,32 @@
     });
   }
 
-  function openReset(){document.getElementById('resetModal').classList.add('open');}
+  let resetInH=9, resetInM=0, resetOutH=18, resetOutM=0;
+  function adjReset(field, delta) {
+    if(field==='inH') resetInH=(resetInH+delta+24)%24;
+    else if(field==='inM') resetInM=(resetInM+delta+60)%60;
+    else if(field==='outH') resetOutH=(resetOutH+delta+24)%24;
+    else if(field==='outM') resetOutM=(resetOutM+delta+60)%60;
+    document.getElementById('resetInH').textContent=String(resetInH).padStart(2,'0');
+    document.getElementById('resetInM').textContent=String(resetInM).padStart(2,'0');
+    document.getElementById('resetOutH').textContent=String(resetOutH).padStart(2,'0');
+    document.getElementById('resetOutM').textContent=String(resetOutM).padStart(2,'0');
+  }
+  function openReset(){
+    resetInH=9;resetInM=0;resetOutH=18;resetOutM=0;
+    document.getElementById('resetInH').textContent='09';
+    document.getElementById('resetInM').textContent='00';
+    document.getElementById('resetOutH').textContent='18';
+    document.getElementById('resetOutM').textContent='00';
+    document.getElementById('resetModal').classList.add('open');
+  }
   function closeReset(){document.getElementById('resetModal').classList.remove('open');}
   function applyReset(){
     const ti=todayIdx(); if(ti<0){closeReset();return;}
-    const inT=document.getElementById('resetIn').value;
-    const outT=document.getElementById('resetOut').value;
+    const inT=`${String(resetInH).padStart(2,'0')}:${String(resetInM).padStart(2,'0')}`;
+    const outT=`${String(resetOutH).padStart(2,'0')}:${String(resetOutM).padStart(2,'0')}`;
     state.days[ti]={day:DAYS[ti],inTime:inT,outTime:'',status:'working'};
-    if(outT){state.days[ti].outTime=outT;state.days[ti].status='done';}
+    if(resetOutH||resetOutM){state.days[ti].outTime=outT;state.days[ti].status='done';}
     saveState(); closeReset(); render(); showToast('리셋 완료');
   }
 
