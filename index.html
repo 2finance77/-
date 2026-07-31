@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="칼퇴계산기">
+  <meta name="theme-color" content="#4F6EF7">
+  <title>칼퇴계산기</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #4F6EF7;
+      --success: #22c55e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header h1 { font-size: 20px; font-weight: 700; }
+    .header-clock { font-size: 15px; opacity: 0.9; font-variant-numeric: tabular-nums; }
+    .content { padding: 16px; max-width: 480px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    .progress-section { text-align: center; }
+    .progress-hours {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .progress-hours span { font-size: 20px; font-weight: 500; color: var(--text-muted); }
+    .progress-label { font-size: 13px; color: var(--text-muted); margin: 6px 0 14px; }
+    .progress-bar-bg {
+      background: var(--border);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--primary), #818cf8);
+      transition: width 0.5s ease;
+    }
+    .progress-bar-fill.done { background: linear-gradient(90deg, var(--success), #4ade80); }
+    .today-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .today-item { text-align: center; }
+    .today-item label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .today-item .time-val {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .today-item .time-val.primary { color: var(--primary); }
+    .today-item .time-val.success { color: var(--success); }
+    .today-status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .badge-before { background: #e0e7ff; color: #4338ca; }
+    .badge-working { background: #dcfce7; color: #16a34a; }
+    .badge-done { background: #f1f5f9; color: #64748b; }
+    .checkin-btn {
+      border: none;
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .checkin-btn:active { opacity: 0.7; }
+    .btn-checkin { background: var(--primary); color: #fff; }
+    .btn-checkout { background: var(--success); color: #fff; }
+    .btn-done { background: var(--border); color: var(--text-muted); }
+    .actions { display: flex; gap: 10px; margin-bottom: 14px; }
+    .action-btn {
+      flex: 1;
+      padding: 14px 8px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s;
+      box-shadow: var(--shadow);
+    }
+    .action-btn:active { transform: scale(0.96); }
+    .action-btn .icon { font-size: 22px; }
+    .week-table { width: 100%; border-collapse: collapse; }
+    .week-table th {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0 0 8px;
+      text-align: center;
+    }
+    .week-table td {
+      font-size: 13px;
+      padding: 7px 4px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    .week-table td:first-child { text-align: left; font-weight: 600; }
+    .week-table tr.today-row td { background: #eef2ff; }
+    .week-table tr.today-row td:first-child { border-radius: 8px 0 0 8px; }
+    .week-table tr.today-row td:last-child { border-radius: 0 8px 8px 0; }
+    .time-input {
+      width: 60px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 2px;
+      font-size: 12px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .time-input:focus { outline: none; border-color: var(--primary); }
+    .shortcuts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .shortcut-link {
+      flex: 1;
+      min-width: 80px;
+      padding: 12px 8px;
+      background: var(--bg);
+      border-radius: 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .shortcut-link .edit-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: none;
+      border: none;
+      font-size: 10px;
+      cursor: pointer;
+      opacity: 0.5;
+    }
+    .shortcut-icon { font-size: 18px; }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 20px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      width: 100%;
+      max-width: 480px;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close {
+      background: var(--bg);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .bus-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .bus-tab {
+      padding: 7px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+    .bus-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .bus-list { list-style: none; }
+    .bus-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .bus-item:last-child { border-bottom: none; }
+    .bus-time { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 16px; }
+    .bus-dest {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+    .bus-item.next .bus-time { color: var(--primary); }
+    .bus-item.next .bus-dest { background: #e0e7ff; color: var(--primary); }
+    .bus-next-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 99px;
+      margin-left: 6px;
+    }
+    .reset-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-row { display: flex; align-items: center; justify-content: space-between; }
+    .form-label { font-size: 14px; font-weight: 600; }
+    .form-input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 15px;
+      text-align: center;
+      width: 130px;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .form-input:focus { outline: none; border-color: var(--primary); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-cancel {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-apply {
+      flex: 2;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .edit-form { display: flex; flex-direction: column; gap: 14px; }
+    .edit-form label { font-size: 13px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .edit-form input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .edit-form input:focus { outline: none; border-color: var(--primary); }
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 0 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏃 칼퇴계산기</h1>
+  <div class="header-clock" id="headerClock">00:00:00</div>
+</div>
+
+<div class="content">
+
+  <div class="card progress-section">
+    <div class="progress-hours" id="totalHoursDisplay">0:00<span>/40h</span></div>
+    <div class="progress-label" id="progressLabel">이번 주 근무시간</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="todayTitle">오늘</div>
+    <div class="today-grid">
+      <div class="today-item">
+        <label>출근</label>
+        <div class="time-val primary" id="todayIn">--:--</div>
+      </div>
+      <div class="today-item">
+        <label>칼퇴 가능</label>
+        <div class="time-val success" id="todayExit">--:--</div>
+      </div>
+    </div>
+    <div class="today-status">
+      <span class="status-badge badge-before" id="statusBadge">출근 전</span>
+      <button class="checkin-btn btn-checkin" id="checkBtn" onclick="handleCheckBtn()">출근</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="openBus()">
+      <span class="icon">🚌</span>통근버스
+    </button>
+    <button class="action-btn" onclick="openReset()">
+      <span class="icon">↺</span>리셋
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">주간 근무 기록</div>
+    <table class="week-table">
+      <thead>
+        <tr>
+          <th>요일</th>
+          <th>출근</th>
+          <th>퇴근</th>
+          <th>근무</th>
+          <th>상태</th>
+        </tr>
+      </thead>
+      <tbody id="weekTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">바로가기</div>
+    <div class="shortcuts" id="shortcutsContainer"></div>
+  </div>
+
+  <div class="footer">made with ☕ — 40시간만 채우면 칼퇴</div>
+</div>
+
+<!-- Bus modal -->
+<div class="modal-overlay" id="busModal" onclick="if(event.target===this)closeBus()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🚌 통근버스 시간표</div>
+      <button class="modal-close" onclick="closeBus()">✕</button>
+    </div>
+    <div class="bus-tabs">
+      <button class="bus-tab active" onclick="filterBus('all',this)">전체</button>
+      <button class="bus-tab" onclick="filterBus('양재역',this)">양재역</button>
+      <button class="bus-tab" onclick="filterBus('선바위역',this)">선바위역</button>
+    </div>
+    <ul class="bus-list" id="busList"></ul>
+    <p style="font-size:11px;color:var(--text-muted);margin-top:12px;text-align:center">개정 26.04.09 기준</p>
+  </div>
+</div>
+
+<!-- Reset modal -->
+<div class="modal-overlay" id="resetModal" onclick="if(event.target===this)closeReset()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">↺ 리셋</div>
+      <button class="modal-close" onclick="closeReset()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px">출퇴근 시간을 설정하고 오늘 근무 상태를 초기화합니다.</p>
+    <div class="reset-form">
+      <div class="form-row">
+        <span class="form-label">출근 시간</span>
+        <input type="time" class="form-input" id="resetIn" value="09:00">
+      </div>
+      <div class="form-row">
+        <span class="form-label">퇴근 시간</span>
+        <input type="time" class="form-input" id="resetOut" value="">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeReset()">취소</button>
+      <button class="btn-apply" onclick="applyReset()">적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit shortcut modal -->
+<div class="modal-overlay" id="editModal" onclick="if(event.target===this)closeEdit()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ 바로가기 수정</div>
+      <button class="modal-close" onclick="closeEdit()">✕</button>
+    </div>
+    <div class="edit-form">
+      <div>
+        <label>버튼 이름</label>
+        <input type="text" id="editName" placeholder="이름">
+      </div>
+      <div>
+        <label>URL</label>
+        <input type="url" id="editUrl" placeholder="https://...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEdit()">취소</button>
+      <button class="btn-apply" onclick="saveEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DAYS = ['월','화','수','목','금'];
+  const TARGET = 40 * 60; // minutes
+
+  const BUS = [
+    { time: '17:10', dest: '양재역' },
+    { time: '17:40', dest: '양재역' },
+    { time: '17:40', dest: '선바위역' },
+    { time: '17:50', dest: '양재역' },
+    { time: '18:10', dest: '양재역' },
+    { time: '18:10', dest: '선바위역' },
+    { time: '18:15', dest: '양재역' },
+    { time: '18:15', dest: '선바위역' },
+    { time: '18:40', dest: '양재역' },
+    { time: '18:45', dest: '선바위역' },
+    { time: '18:55', dest: '양재역' },
+    { time: '19:15', dest: '양재역' },
+    { time: '19:30', dest: '양재역' },
+    { time: '19:45', dest: '양재역' },
+    { time: '20:10', dest: '양재역' },
+  ];
+
+  const DEFAULT_SC = [
+    { name: 'Jira', url: 'https://jira.atlassian.com', icon: '📋' },
+    { name: '버스', url: '#', icon: '🚌', action: 'bus' },
+    { name: 'eHR', url: '#', icon: '📊' },
+  ];
+
+  function weekKey() {
+    const n = new Date(), d = n.getDay();
+    const diff = n.getDate() - d + (d === 0 ? -6 : 1);
+    const m = new Date(n); m.setDate(diff);
+    return `w${m.getFullYear()}${String(m.getMonth()+1).padStart(2,'0')}${String(m.getDate()).padStart(2,'0')}`;
+  }
+
+  function loadState() {
+    try {
+      const s = localStorage.getItem('kt_' + weekKey());
+      if (s) return JSON.parse(s);
+    } catch(e) {}
+    return { days: DAYS.map(d => ({ day: d, inTime: '', outTime: '', status: 'before' })) };
+  }
+
+  function saveState() { try { localStorage.setItem('kt_' + weekKey(), JSON.stringify(state)); } catch(e) {} }
+  function loadSC() { try { const s = localStorage.getItem('kt_sc'); return s ? JSON.parse(s) : DEFAULT_SC; } catch(e) { return DEFAULT_SC; } }
+  function saveSC() { try { localStorage.setItem('kt_sc', JSON.stringify(sc)); } catch(e) {} }
+
+  let state = loadState();
+  let sc = loadSC();
+  let editIdx = -1, busFilter = 'all';
+
+  const t2m = t => { if(!t) return null; const [h,m] = t.split(':').map(Number); return h*60+m; };
+  const m2t = m => { if(m==null) return '--:--'; return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.abs(m%60)).padStart(2,'0')}`; };
+  const fmtH = m => `${Math.floor(m/60)}:${String(Math.abs(Math.floor(m%60))).padStart(2,'0')}`;
+  const nowMin = () => { const n=new Date(); return n.getHours()*60+n.getMinutes(); };
+  const todayIdx = () => { const d=new Date().getDay(); return (d===0||d===6)?-1:d-1; };
+
+  function computeTotals() {
+    const ti = todayIdx();
+    let total = 0;
+    state.days.forEach((d,i) => {
+      if (d.status==='done' && d.inTime && d.outTime)
+        total += t2m(d.outTime) - t2m(d.inTime);
+      else if (d.status==='working' && d.inTime && i===ti)
+        total += Math.max(0, nowMin() - t2m(d.inTime));
+    });
+    const remain = Math.max(0, TARGET - total);
+    let exitT = null;
+    if (ti>=0 && state.days[ti].status==='working' && state.days[ti].inTime)
+      exitT = nowMin() + remain;
+    return { total, remain, exitT };
+  }
+
+  function render() {
+    const ti = todayIdx();
+    const { total, remain, exitT } = computeTotals();
+    const pct = Math.min(100, (total/TARGET)*100);
+
+    document.getElementById('totalHoursDisplay').innerHTML = `${fmtH(total)}<span>/40h</span>`;
+    const bar = document.getElementById('progressBar');
+    bar.style.width = pct+'%';
+    bar.className = 'progress-bar-fill'+(pct>=100?' done':'');
+    document.getElementById('progressLabel').textContent =
+      remain<=0 ? '🎉 40시간 달성! 칼퇴 가능!' : `남은 근무시간: ${fmtH(TARGET-total)}`;
+
+    const dayNames=['일','월','화','수','목','금','토'];
+    const dn=dayNames[new Date().getDay()];
+    document.getElementById('todayTitle').textContent=`오늘 (${dn})`;
+
+    if (ti>=0) {
+      const d=state.days[ti];
+      document.getElementById('todayIn').textContent=d.inTime||'--:--';
+      document.getElementById('todayExit').textContent=exitT!=null?m2t(exitT):'--:--';
+      const badge=document.getElementById('statusBadge'), btn=document.getElementById('checkBtn');
+      btn.disabled=false;
+      if(d.status==='before'){
+        badge.textContent='출근 전'; badge.className='status-badge badge-before';
+        btn.textContent='출근'; btn.className='checkin-btn btn-checkin';
+      } else if(d.status==='working'){
+        badge.textContent='근무 중'; badge.className='status-badge badge-working';
+        btn.textContent='퇴근'; btn.className='checkin-btn btn-checkout';
+      } else {
+        badge.textContent='퇴근 완료'; badge.className='status-badge badge-done';
+        btn.textContent='완료'; btn.className='checkin-btn btn-done'; btn.disabled=true;
+      }
+    } else {
+      document.getElementById('todayIn').textContent='--:--';
+      document.getElementById('todayExit').textContent='--:--';
+      document.getElementById('statusBadge').textContent='주말';
+      document.getElementById('statusBadge').className='status-badge badge-done';
+      document.getElementById('checkBtn').textContent='–'; document.getElementById('checkBtn').disabled=true;
+    }
+
+    const tbody=document.getElementById('weekTableBody'); tbody.innerHTML='';
+    state.days.forEach((d,i) => {
+      const isT=i===ti;
+      const tr=document.createElement('tr');
+      if(isT) tr.className='today-row';
+      let worked='';
+      if(d.status==='done'&&d.inTime&&d.outTime) worked=fmtH(t2m(d.outTime)-t2m(d.inTime));
+      else if(d.status==='working'&&d.inTime&&isT) worked=fmtH(Math.max(0,nowMin()-t2m(d.inTime)));
+      const sc2={before:'출근 전',working:'근무 중',done:'퇴근'}[d.status];
+      const scColor=d.status==='working'?'color:var(--success)':d.status==='done'?'color:var(--text-muted)':'';
+      tr.innerHTML=`
+        <td>${d.day}${isT?' 🔵':''}</td>
+        <td><input class="time-input" type="time" value="${d.inTime}" onchange="updTime(${i},'in',this.value)"></td>
+        <td><input class="time-input" type="time" value="${d.outTime}" onchange="updTime(${i},'out',this.value)" ${d.status==='working'?'disabled':''}></td>
+        <td>${worked||'–'}</td>
+        <td style="font-size:11px;font-weight:600;${scColor}">${sc2}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    renderSC();
+  }
+
+  function renderSC() {
+    const c=document.getElementById('shortcutsContainer'); c.innerHTML='';
+    sc.forEach((s,i) => {
+      const a=document.createElement('a');
+      a.className='shortcut-link';
+      a.href=s.action==='bus'?'#':(s.url||'#');
+      if(s.url&&s.url!=='#'&&s.action!=='bus'){a.target='_blank';a.rel='noopener';}
+      if(s.action==='bus') a.onclick=e=>{e.preventDefault();openBus();};
+      a.innerHTML=`<span class="shortcut-icon">${s.icon||'🔗'}</span><span>${s.name}</span>
+        <button class="edit-btn" onclick="event.preventDefault();event.stopPropagation();openEdit(${i})">✏️</button>`;
+      c.appendChild(a);
+    });
+  }
+
+  function handleCheckBtn() {
+    const ti=todayIdx(); if(ti<0)return;
+    const d=state.days[ti];
+    if(d.status==='before'){
+      d.inTime=m2t(nowMin()); d.status='working'; showToast(`출근 기록: ${d.inTime}`);
+    } else if(d.status==='working'){
+      d.outTime=m2t(nowMin()); d.status='done'; showToast(`퇴근 기록: ${d.outTime}`);
+    }
+    saveState(); render();
+  }
+
+  function updTime(idx,type,val) {
+    if(type==='in') state.days[idx].inTime=val;
+    else state.days[idx].outTime=val;
+    const ti=todayIdx();
+    if(state.days[idx].inTime&&state.days[idx].outTime) state.days[idx].status='done';
+    else if(state.days[idx].inTime&&idx===ti) state.days[idx].status='working';
+    else if(!state.days[idx].inTime) state.days[idx].status='before';
+    saveState(); render();
+  }
+
+  function openBus(){renderBusList();document.getElementById('busModal').classList.add('open');}
+  function closeBus(){document.getElementById('busModal').classList.remove('open');}
+  function filterBus(dest,btn){
+    busFilter=dest;
+    document.querySelectorAll('.bus-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    renderBusList();
+  }
+  function renderBusList(){
+    const nm=nowMin(), list=document.getElementById('busList'); list.innerHTML='';
+    let nf=false;
+    BUS.filter(b=>busFilter==='all'||b.dest===busFilter).forEach(b=>{
+      const bm=t2m(b.time), isN=!nf&&bm>=nm; if(isN)nf=true;
+      const li=document.createElement('li'); li.className='bus-item'+(isN?' next':'');
+      li.innerHTML=`<span class="bus-time">${b.time}${isN?'<span class="bus-next-badge">NEXT</span>':''}</span><span class="bus-dest">${b.dest}</span>`;
+      list.appendChild(li);
+    });
+  }
+
+  function openReset(){document.getElementById('resetModal').classList.add('open');}
+  function closeReset(){document.getElementById('resetModal').classList.remove('open');}
+  function applyReset(){
+    const ti=todayIdx(); if(ti<0){closeReset();return;}
+    const inT=document.getElementById('resetIn').value;
+    const outT=document.getElementById('resetOut').value;
+    state.days[ti]={day:DAYS[ti],inTime:inT,outTime:'',status:'working'};
+    if(outT){state.days[ti].outTime=outT;state.days[ti].status='done';}
+    saveState(); closeReset(); render(); showToast('리셋 완료');
+  }
+
+  function openEdit(i){
+    editIdx=i;
+    document.getElementById('editName').value=sc[i].name;
+    document.getElementById('editUrl').value=sc[i].url||'';
+    document.getElementById('editModal').classList.add('open');
+  }
+  function closeEdit(){document.getElementById('editModal').classList.remove('open');}
+  function saveEdit(){
+    sc[editIdx].name=document.getElementById('editName').value||sc[editIdx].name;
+    sc[editIdx].url=document.getElementById('editUrl').value;
+    delete sc[editIdx].action;
+    saveSC(); closeEdit(); renderSC(); showToast('저장되었습니다');
+  }
+
+  let toastT;
+  function showToast(msg){
+    const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
+  }
+
+  function tick(){
+    const n=new Date();
+    document.getElementById('headerClock').textContent=
+      `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+  }
+
+  render(); tick();
+  setInterval(()=>{tick();render();},1000);
+
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

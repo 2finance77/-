@@ -1,0 +1,19 @@
+{
+  "name": "칼퇴계산기",
+  "short_name": "칼퇴",
+  "description": "주 40시간 근무 기반 칼퇴 시간 계산기",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#4F6EF7",
+  "orientation": "portrait",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
