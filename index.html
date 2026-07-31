@@ -380,6 +380,22 @@
   </div>
 </div>
 
+<!-- Leave type modal -->
+<div class="modal-overlay" id="leaveModal" onclick="if(event.target===this)closeLeave()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="leaveTitle">근무 상태</div>
+      <button class="modal-close" onclick="closeLeave()">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button onclick="pickLeave('none')" style="padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:16px;font-weight:600;cursor:pointer;text-align:left">없음</button>
+      <button onclick="pickLeave('annual')" style="padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:16px;font-weight:600;cursor:pointer;text-align:left;color:var(--primary)">연차</button>
+      <button onclick="pickLeave('morning')" style="padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:16px;font-weight:600;cursor:pointer;text-align:left;color:#f59e0b">오전반차</button>
+      <button onclick="pickLeave('afternoon')" style="padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:16px;font-weight:600;cursor:pointer;text-align:left;color:#f59e0b">오후반차</button>
+    </div>
+  </div>
+</div>
+
 <!-- Edit shortcut modal -->
 <div class="modal-overlay" id="editModal" onclick="if(event.target===this)closeEdit()">
   <div class="modal">
@@ -461,6 +477,12 @@
   const todayIdx = () => { const d=new Date().getDay(); return (d===0||d===6)?-1:d-1; };
 
   const LEAVE_HOURS = { none: 0, annual: 8*60, morning: 4*60, afternoon: 4*60 };
+  const LUNCH_START = 11*60+30; // 11:30
+  const LUNCH_END   = 12*60+30; // 12:30
+
+  function lunchOverlap(from, to) {
+    return Math.max(0, Math.min(to, LUNCH_END) - Math.max(from, LUNCH_START));
+  }
 
   function computeTotals() {
     const ti = todayIdx();
@@ -469,13 +491,16 @@
       const lt = d.leaveType || 'none';
       if (lt !== 'none') {
         total += LEAVE_HOURS[lt] || 0;
-        // if half-day, add actual work time too
-        if ((lt === 'morning' || lt === 'afternoon') && d.inTime && d.outTime)
-          total += t2m(d.outTime) - t2m(d.inTime);
+        if ((lt === 'morning' || lt === 'afternoon') && d.inTime && d.outTime) {
+          const inM = t2m(d.inTime), outM = t2m(d.outTime);
+          total += (outM - inM) - lunchOverlap(inM, outM);
+        }
       } else if (d.status==='done' && d.inTime && d.outTime) {
-        total += t2m(d.outTime) - t2m(d.inTime);
+        const inM = t2m(d.inTime), outM = t2m(d.outTime);
+        total += (outM - inM) - lunchOverlap(inM, outM);
       } else if (d.status==='working' && d.inTime && i===ti) {
-        total += Math.max(0, nowMin() - t2m(d.inTime));
+        const inM = t2m(d.inTime), curM = nowMin();
+        total += Math.max(0, (curM - inM) - lunchOverlap(inM, curM));
       }
     });
     const remain = Math.max(0, TARGET - total);
@@ -544,12 +569,9 @@
       const inLabel = d.inTime || '--:--';
       const outLabel = d.outTime || '--:--';
 
-      const leaveSelect = `<select onchange="setLeave(${i},this.value)" style="font-size:11px;border:1px solid var(--border);border-radius:6px;padding:3px 2px;background:var(--bg);color:var(--text);max-width:72px">
-        <option value="none" ${lt==='none'?'selected':''}>없음</option>
-        <option value="annual" ${lt==='annual'?'selected':''}>연차</option>
-        <option value="morning" ${lt==='morning'?'selected':''}>오전반차</option>
-        <option value="afternoon" ${lt==='afternoon'?'selected':''}>오후반차</option>
-      </select>`;
+      const leaveLabels = {none:'없음', annual:'연차', morning:'오전반차', afternoon:'오후반차'};
+      const leaveColors = {none:'', annual:'color:var(--primary);font-weight:700', morning:'color:var(--warning,#f59e0b);font-weight:700', afternoon:'color:var(--warning,#f59e0b);font-weight:700'};
+      const leaveSelect = `<span onclick="openLeave(${i})" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;display:inline-block;${leaveColors[lt]}">${leaveLabels[lt]} ▾</span>`;
 
       const workedColor = lt!=='none' ? 'color:var(--primary);font-weight:600' : '';
 
@@ -644,6 +666,15 @@
     saveState(); closeTimeEdit(); render();
     showToast('삭제됐어요');
   }
+
+  let leaveDayIdx = -1;
+  function openLeave(dayIdx) {
+    leaveDayIdx = dayIdx;
+    document.getElementById('leaveTitle').textContent = `${DAYS[dayIdx]}요일 근무 상태`;
+    document.getElementById('leaveModal').classList.add('open');
+  }
+  function closeLeave() { document.getElementById('leaveModal').classList.remove('open'); }
+  function pickLeave(val) { setLeave(leaveDayIdx, val); closeLeave(); }
 
   function setLeave(dayIdx, val) {
     const d = state.days[dayIdx];
