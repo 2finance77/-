@@ -333,8 +333,8 @@
           <span style="font-size:22px;font-weight:700">:</span>
           <span id="resetInM" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">00</span>
           <button onclick="adjReset('inH',1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:16px;cursor:pointer">▲</button>
-          <button onclick="adjReset('inM',-5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▼</button>
-          <button onclick="adjReset('inM',5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▲</button>
+          <button onclick="adjReset('inM',-1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▼</button>
+          <button onclick="adjReset('inM',1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▲</button>
         </div>
       </div>
       <div class="form-row">
@@ -345,8 +345,8 @@
           <span style="font-size:22px;font-weight:700">:</span>
           <span id="resetOutM" style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:center">00</span>
           <button onclick="adjReset('outH',1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--success);color:#fff;font-size:16px;cursor:pointer">▲</button>
-          <button onclick="adjReset('outM',-5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▼</button>
-          <button onclick="adjReset('outM',5)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▲</button>
+          <button onclick="adjReset('outM',-1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▼</button>
+          <button onclick="adjReset('outM',1)" style="width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);color:var(--text);font-size:16px;cursor:pointer;border:1px solid var(--border)">▲</button>
         </div>
       </div>
     </div>
@@ -372,12 +372,12 @@
       </div>
       <div style="font-size:40px;font-weight:800;margin-bottom:4px">:</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
-        <button onclick="adjustTime('m',5)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▲</button>
+        <button onclick="adjustTime('m',1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▲</button>
         <div id="pickMin" style="font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;width:72px;text-align:center">00</div>
-        <button onclick="adjustTime('m',-5)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▼</button>
+        <button onclick="adjustTime('m',-1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▼</button>
       </div>
     </div>
-    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:4px">분은 5분 단위로 조정됩니다</p>
+    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:4px">▲▼ 버튼으로 시간 조정</p>
     <div class="modal-actions">
       <button class="btn-danger" onclick="clearTime()">삭제</button>
       <button class="btn-cancel" onclick="closeTimeEdit()">취소</button>
