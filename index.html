@@ -561,8 +561,13 @@
       if (lt === 'annual') worked = '연차';
       else if (lt === 'morning') worked = '오전반차';
       else if (lt === 'afternoon') worked = '오후반차';
-      else if(d.status==='done'&&d.inTime&&d.outTime) worked=fmtH(t2m(d.outTime)-t2m(d.inTime));
-      else if(d.status==='working'&&d.inTime&&isT) worked=fmtH(Math.max(0,nowMin()-t2m(d.inTime)));
+      else if(d.status==='done'&&d.inTime&&d.outTime) {
+        const inM=t2m(d.inTime), outM=t2m(d.outTime);
+        worked=fmtH(outM-inM-lunchOverlap(inM,outM));
+      } else if(d.status==='working'&&d.inTime&&isT) {
+        const inM=t2m(d.inTime), curM=nowMin();
+        worked=fmtH(Math.max(0,curM-inM-lunchOverlap(inM,curM)));
+      }
 
       const inCellClass = 'time-cell' + (d.inTime ? '' : ' empty');
       const outCellClass = 'time-cell' + (d.outTime ? '' : ' empty');
