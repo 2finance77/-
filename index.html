@@ -276,15 +276,15 @@
   </div>
 
   <div class="card">
-    <div class="card-title">주간 근무 기록 <span style="font-weight:400;text-transform:none;letter-spacing:0">(시간 탭하면 수정)</span></div>
+    <div class="card-title">주간 근무 기록 <span style="font-weight:400;text-transform:none;letter-spacing:0">(시간 탭 → 수정)</span></div>
     <table class="week-table">
       <thead>
         <tr>
           <th>요일</th>
+          <th>근무상태</th>
           <th>출근</th>
           <th>퇴근</th>
           <th>근무</th>
-          <th>상태</th>
         </tr>
       </thead>
       <tbody id="weekTableBody"></tbody>
@@ -364,20 +364,14 @@
       <div class="modal-title" id="timeEditTitle">시간 수정</div>
       <button class="modal-close" onclick="closeTimeEdit()">✕</button>
     </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 0">
-      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
-        <button onclick="adjustTime('h',1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▲</button>
-        <div id="pickHour" style="font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;width:72px;text-align:center">09</div>
-        <button onclick="adjustTime('h',-1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▼</button>
-      </div>
-      <div style="font-size:40px;font-weight:800;margin-bottom:4px">:</div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
-        <button onclick="adjustTime('m',1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▲</button>
-        <div id="pickMin" style="font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;width:72px;text-align:center">00</div>
-        <button onclick="adjustTime('m',-1)" style="width:48px;height:48px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:22px;cursor:pointer">▼</button>
-      </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">숫자 4자리 입력 (예: 0930 → 09:30)</p>
+    <div style="display:flex;justify-content:center">
+      <input id="timeEditInput" type="tel" inputmode="numeric" maxlength="4" placeholder="0900"
+        style="font-size:48px;font-weight:800;font-variant-numeric:tabular-nums;border:2px solid var(--border);border-radius:16px;padding:16px 24px;width:200px;text-align:center;background:var(--bg);color:var(--text);letter-spacing:8px;outline:none"
+        oninput="this.value=this.value.replace(/\D/g,'')"
+        onfocus="this.style.borderColor='var(--primary)'"
+        onblur="this.style.borderColor='var(--border)'">
     </div>
-    <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:4px">▲▼ 버튼으로 시간 조정</p>
     <div class="modal-actions">
       <button class="btn-danger" onclick="clearTime()">삭제</button>
       <button class="btn-cancel" onclick="closeTimeEdit()">취소</button>
@@ -449,7 +443,7 @@
 
   function loadState() {
     try { const s = localStorage.getItem('kt_' + weekKey()); if (s) return JSON.parse(s); } catch(e) {}
-    return { days: DAYS.map(d => ({ day: d, inTime: '', outTime: '', status: 'before' })) };
+    return { days: DAYS.map(d => ({ day: d, inTime: '', outTime: '', status: 'before', leaveType: 'none' })) };
   }
   function saveState() { try { localStorage.setItem('kt_' + weekKey(), JSON.stringify(state)); } catch(e) {} }
   function loadSC() { try { const s = localStorage.getItem('kt_sc'); return s ? JSON.parse(s) : DEFAULT_SC; } catch(e) { return DEFAULT_SC; } }
@@ -466,18 +460,28 @@
   const nowMin = () => { const n=new Date(); return n.getHours()*60+n.getMinutes(); };
   const todayIdx = () => { const d=new Date().getDay(); return (d===0||d===6)?-1:d-1; };
 
+  const LEAVE_HOURS = { none: 0, annual: 8*60, morning: 4*60, afternoon: 4*60 };
+
   function computeTotals() {
     const ti = todayIdx();
     let total = 0;
     state.days.forEach((d,i) => {
-      if (d.status==='done' && d.inTime && d.outTime)
+      const lt = d.leaveType || 'none';
+      if (lt !== 'none') {
+        total += LEAVE_HOURS[lt] || 0;
+        // if half-day, add actual work time too
+        if ((lt === 'morning' || lt === 'afternoon') && d.inTime && d.outTime)
+          total += t2m(d.outTime) - t2m(d.inTime);
+      } else if (d.status==='done' && d.inTime && d.outTime) {
         total += t2m(d.outTime) - t2m(d.inTime);
-      else if (d.status==='working' && d.inTime && i===ti)
+      } else if (d.status==='working' && d.inTime && i===ti) {
         total += Math.max(0, nowMin() - t2m(d.inTime));
+      }
     });
     const remain = Math.max(0, TARGET - total);
     let exitT = null;
-    if (ti>=0 && state.days[ti].status==='working' && state.days[ti].inTime)
+    const td = ti>=0 ? state.days[ti] : null;
+    if (td && td.status==='working' && td.inTime)
       exitT = nowMin() + remain;
     return { total, remain, exitT };
   }
@@ -524,26 +528,37 @@
     const tbody=document.getElementById('weekTableBody'); tbody.innerHTML='';
     state.days.forEach((d,i) => {
       const isT=i===ti;
+      const lt = d.leaveType || 'none';
       const tr=document.createElement('tr');
       if(isT) tr.className='today-row';
-      let worked='';
-      if(d.status==='done'&&d.inTime&&d.outTime) worked=fmtH(t2m(d.outTime)-t2m(d.inTime));
-      else if(d.status==='working'&&d.inTime&&isT) worked=fmtH(Math.max(0,nowMin()-t2m(d.inTime)));
-      const stText={before:'출근 전',working:'근무 중',done:'퇴근'}[d.status];
-      const stColor=d.status==='working'?'color:var(--success)':d.status==='done'?'color:var(--text-muted)':'';
 
-      // Use tappable spans instead of inputs
+      let worked='';
+      if (lt === 'annual') worked = '연차';
+      else if (lt === 'morning') worked = '오전반차';
+      else if (lt === 'afternoon') worked = '오후반차';
+      else if(d.status==='done'&&d.inTime&&d.outTime) worked=fmtH(t2m(d.outTime)-t2m(d.inTime));
+      else if(d.status==='working'&&d.inTime&&isT) worked=fmtH(Math.max(0,nowMin()-t2m(d.inTime)));
+
       const inCellClass = 'time-cell' + (d.inTime ? '' : ' empty');
       const outCellClass = 'time-cell' + (d.outTime ? '' : ' empty');
       const inLabel = d.inTime || '--:--';
       const outLabel = d.outTime || '--:--';
 
+      const leaveSelect = `<select onchange="setLeave(${i},this.value)" style="font-size:11px;border:1px solid var(--border);border-radius:6px;padding:3px 2px;background:var(--bg);color:var(--text);max-width:72px">
+        <option value="none" ${lt==='none'?'selected':''}>없음</option>
+        <option value="annual" ${lt==='annual'?'selected':''}>연차</option>
+        <option value="morning" ${lt==='morning'?'selected':''}>오전반차</option>
+        <option value="afternoon" ${lt==='afternoon'?'selected':''}>오후반차</option>
+      </select>`;
+
+      const workedColor = lt!=='none' ? 'color:var(--primary);font-weight:600' : '';
+
       tr.innerHTML=`
         <td>${d.day}${isT?' 🔵':''}</td>
+        <td>${leaveSelect}</td>
         <td><span class="${inCellClass}" onclick="openTimeEdit(${i},'in')">${inLabel}</span></td>
         <td><span class="${outCellClass}" onclick="openTimeEdit(${i},'out')">${outLabel}</span></td>
-        <td>${worked||'–'}</td>
-        <td style="font-size:11px;font-weight:600;${stColor}">${stText}</td>
+        <td style="${workedColor}">${worked||'–'}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -576,50 +591,45 @@
     saveState(); render();
   }
 
-  // Time picker state
-  let pickH = 9, pickM = 0;
-
-  function adjustTime(unit, delta) {
-    if (unit === 'h') {
-      pickH = (pickH + delta + 24) % 24;
-    } else {
-      pickM = (pickM + delta + 60) % 60;
-    }
-    document.getElementById('pickHour').textContent = String(pickH).padStart(2,'0');
-    document.getElementById('pickMin').textContent = String(pickM).padStart(2,'0');
-  }
-
   function openTimeEdit(dayIdx, type) {
     timeEditDayIdx = dayIdx;
     timeEditType = type;
     const d = state.days[dayIdx];
     const currentVal = type === 'in' ? d.inTime : d.outTime;
     document.getElementById('timeEditTitle').textContent = `${DAYS[dayIdx]}요일 ${type==='in'?'출근':'퇴근'} 시간`;
-
-    // Set picker to current value or sensible default
-    if (currentVal) {
-      const [h, m] = currentVal.split(':').map(Number);
-      pickH = h; pickM = m;
-    } else {
-      pickH = type === 'in' ? 9 : 18;
-      pickM = 0;
-    }
-    document.getElementById('pickHour').textContent = String(pickH).padStart(2,'0');
-    document.getElementById('pickMin').textContent = String(pickM).padStart(2,'0');
+    const inp = document.getElementById('timeEditInput');
+    inp.value = currentVal ? currentVal.replace(':','') : '';
     document.getElementById('timeEditModal').classList.add('open');
+    setTimeout(() => inp.focus(), 150);
   }
   function closeTimeEdit() { document.getElementById('timeEditModal').classList.remove('open'); }
 
+  function parseTimeInput(raw) {
+    const s = raw.replace(/\D/g,'');
+    if (s.length === 3) {
+      const h = parseInt(s[0]), m = parseInt(s.slice(1));
+      if (h<=9 && m<=59) return `0${h}:${String(m).padStart(2,'0')}`;
+    }
+    if (s.length === 4) {
+      const h = parseInt(s.slice(0,2)), m = parseInt(s.slice(2));
+      if (h<=23 && m<=59) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+    }
+    return null;
+  }
+
   function saveTime() {
-    const val = `${String(pickH).padStart(2,'0')}:${String(pickM).padStart(2,'0')}`;
+    const raw = document.getElementById('timeEditInput').value;
+    const val = parseTimeInput(raw);
+    if (!val) { showToast('올바른 시간을 입력하세요 (예: 0930)'); return; }
     const d = state.days[timeEditDayIdx];
     const ti = todayIdx();
     if (timeEditType === 'in') d.inTime = val;
     else d.outTime = val;
 
-    if (d.inTime && d.outTime) d.status = 'done';
+    if (d.leaveType && d.leaveType !== 'none') { /* leave status unchanged */ }
+    else if (d.inTime && d.outTime) d.status = 'done';
     else if (d.inTime && timeEditDayIdx === ti) d.status = 'working';
-    else if (d.inTime && timeEditDayIdx !== ti) d.status = 'done';
+    else if (d.inTime) d.status = 'done';
     else d.status = 'before';
 
     saveState(); closeTimeEdit(); render();
@@ -633,6 +643,19 @@
     else { d.outTime = ''; if (timeEditDayIdx === ti && d.inTime) d.status = 'working'; }
     saveState(); closeTimeEdit(); render();
     showToast('삭제됐어요');
+  }
+
+  function setLeave(dayIdx, val) {
+    const d = state.days[dayIdx];
+    d.leaveType = val;
+    if (val === 'annual') { d.status = 'done'; }
+    else if (val === 'none') {
+      const ti = todayIdx();
+      if (d.inTime && d.outTime) d.status = 'done';
+      else if (d.inTime && dayIdx === ti) d.status = 'working';
+      else d.status = 'before';
+    }
+    saveState(); render();
   }
 
   function openBus(){renderBusList();document.getElementById('busModal').classList.add('open');}
